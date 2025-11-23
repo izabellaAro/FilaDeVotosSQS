@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: votos_BBB
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: votos_BBB
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - votos_network
+
+volumes:
+  pgdata:
+
+networks:
+  votos_network:
+    driver: bridge
