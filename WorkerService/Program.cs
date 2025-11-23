@@ -1,14 +1,24 @@
 using Amazon.SQS;
-using Amazon;
+using DotNetEnv;
 using Worker;
-using Amazon.Runtime;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-var awsCredentials = new BasicAWSCredentials("", "");
-var awsConfig = new AmazonSQSConfig { RegionEndpoint = RegionEndpoint.USEast2 };
+Env.Load();
 
-builder.Services.AddSingleton<IAmazonSQS>(new AmazonSQSClient(awsCredentials, awsConfig));
+builder.Services.AddSingleton<IAmazonSQS>(x =>
+{
+    return new AmazonSQSClient(
+        Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID"),
+        Environment.GetEnvironmentVariable("AWS_SECRET_ACCESS_KEY"),
+        new AmazonSQSConfig
+        {
+            RegionEndpoint = Amazon.RegionEndpoint.GetBySystemName(
+                builder.Configuration["AWS:Region"]
+            )
+        }
+    );
+});
 
 builder.Services.AddHostedService<VotosWorker>();
 

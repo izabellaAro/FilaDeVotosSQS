@@ -1,15 +1,23 @@
-using Amazon.Runtime;
-using Amazon;
 using Amazon.SQS;
+using DotNetEnv;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var awsCredentials = new BasicAWSCredentials("", "");
-var awsConfig = new AmazonSQSConfig { RegionEndpoint = RegionEndpoint.USEast2 };
+Env.Load();
 
-builder.Services.AddSingleton<IAmazonSQS>(new AmazonSQSClient(awsCredentials, awsConfig));
-
+builder.Services.AddSingleton<IAmazonSQS>(x =>
+{
+    return new AmazonSQSClient(
+        Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID"),
+        Environment.GetEnvironmentVariable("AWS_SECRET_ACCESS_KEY"),
+        new AmazonSQSConfig {
+            RegionEndpoint = Amazon.RegionEndpoint.GetBySystemName(
+                builder.Configuration["AWS:Region"]
+            )
+        }
+    );
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
