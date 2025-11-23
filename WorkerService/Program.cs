@@ -21,8 +21,18 @@ builder.Services.AddSingleton<IAmazonSQS>(x =>
     );
 });
 
-builder.Services.AddScoped<SecretManagerService>();
+builder.Services.AddSingleton<SecretManagerService>();
+builder.Services.AddScoped<VotoRepository>();
 builder.Services.AddHostedService<VotosWorker>();
+
+builder.Services.AddSingleton<DbConfig>(c => 
+{
+    var secretService = c.GetRequiredService<SecretManagerService>();
+    var secretName = builder.Configuration["AWS:SecretConnectionString"];
+
+    var secret = secretService.GetSecret<SecretConnectionString>(secretName).Result;
+    return new DbConfig { ConnectionString = secret.connectionStringVotosBBB };
+});
 
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
 builder.Logging.AddConsole();
