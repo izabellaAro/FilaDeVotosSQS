@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: SQS Standard + DLQ para o processamento de votos do BBB
+
+Resources:
+
+  # ------------------------------
+  # Dead Letter Queue (DLQ)
+  # ------------------------------
+  FilaBBBDeadLetter:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: fila-bbb-dlq
+      VisibilityTimeout: 30
+      MessageRetentionPeriod: 1209600  # 14 dias
+
+  # ------------------------------
+  # Main Queue
+  # ------------------------------
+  FilaBBB:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: fila-bbb
+      VisibilityTimeout: 30
+      MessageRetentionPeriod: 345600  # 4 dias
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FilaBBBDeadLetter.Arn
+        maxReceiveCount: 5
