@@ -34,7 +34,7 @@ public class VotosWorker : BackgroundService
                 WaitTimeSeconds = 10
             });
 
-            if (response.Messages == null) return;
+            if (response.Messages == null) continue;
 
             foreach (var message in response.Messages)
             {
@@ -43,7 +43,7 @@ public class VotosWorker : BackgroundService
                     var voto = JsonSerializer.Deserialize<VotoRequest>(message.Body);
 
                     await SalvarVotoAsync(voto);
-                    _logger.LogInformation($"Voto do participante {voto.ParticipanteId} salvo com sucesso.");
+                    _logger.LogInformation("Voto do participante {participanteId} salvo com sucesso.", voto.ParticipanteId);
 
                     await _sqs.DeleteMessageAsync(_queueUrl, message.ReceiptHandle);
                 }
