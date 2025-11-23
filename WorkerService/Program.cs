@@ -1,6 +1,7 @@
 using Amazon.SQS;
 using DotNetEnv;
 using Worker;
+using WorkerService;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -20,6 +21,7 @@ builder.Services.AddSingleton<IAmazonSQS>(x =>
     );
 });
 
+builder.Services.AddScoped<SecretManagerService>();
 builder.Services.AddHostedService<VotosWorker>();
 
 builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
